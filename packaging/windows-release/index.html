@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno Local · Windows 音频工作台</title>
+<style>
+:root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #141613; color: #edece3; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(880px, 100% - 36px); margin: 48px auto; }
+header { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0; letter-spacing: -.05em; }
+h2 { margin: 0 0 12px; font-size: 1.3rem; }
+p { color: #bbc0b0; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+article { background: #20241e; border: 1px solid #3a4037; border-radius: 14px; padding: 20px; }
+label { display: block; margin: 14px 0 6px; }
+input, select, button { font: inherit; color: inherit; border: 1px solid #68775a; border-radius: 8px; background: #272e23; padding: 9px 11px; }
+input, select { width: 100%; min-width: 0; }
+button { cursor: pointer; }
+button:hover { border-color: #b5ce83; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #d3efaa; outline-offset: 2px; }
+.primary { background: #d3efaa; color: #192015; border-color: #d3efaa; font-weight: 650; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+output { display: block; margin: 18px 0; min-height: 24px; }
+.error { color: #ffc19c; }
+small { color: #abb0a1; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+<script src="/ui.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Suno Local</h1><p>Windows 音频工作台</p></div>
+    <button id="quit" type="button">退出工作台</button>
+  </header>
+  <div class="grid">
+    <article aria-labelledby="suno-heading">
+      <h2 id="suno-heading">打开 Suno</h2>
+      <p>在所选浏览器中使用 Suno 的上传、Studio 和导出功能。</p>
+      <label for="browser">浏览器</label>
+      <select id="browser"><option value="edge">Microsoft Edge</option><option value="chrome">Google Chrome</option></select>
+      <div class="actions">
+        <button class="primary" type="button" data-page="create">打开创建页</button>
+        <button type="button" data-page="studio">打开 Studio</button>
+        <button type="button" data-page="workbench">在所选浏览器打开工作台</button>
+      </div>
+    </article>
+    <article aria-labelledby="local-heading">
+      <h2 id="local-heading">转换本地音频</h2>
+      <label for="audio">选择文件（最大 200 MB）</label>
+      <input id="audio" type="file" accept=".aac,.aif,.aiff,.flac,.m4a,.mp3,.ogg,.opus,.wav">
+      <label for="format">输出格式</label>
+      <select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+      <div class="actions"><button id="convert" class="primary" type="button">转换并保存</button></div>
+    </article>
+  </div>
+  <output id="status" aria-live="polite"></output>
+  <small>仅供非商业学习使用。</small>
+</main>
+</body>
+</html>
