@@ -1,10 +1,10 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, isAbsolute, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { pathToFileURL } from 'node:url';
@@ -17,9 +17,31 @@ const allowedExtensions = new Set(['.aac', '.aif', '.aiff', '.flac', '.m4a', '.m
 const mime = { mp3: 'audio/mpeg', wav: 'audio/wav' };
 const cleanTitle = title => title.replace(/[\u0000-\u001f/\\]/g, ' ').trim().slice(0, 120) || 'Suno audio';
 
+async function openWorkbenchInEdge(url) {
+  const executable = [
+    process.env['ProgramFiles(x86)'],
+    process.env.ProgramFiles,
+    process.env.LOCALAPPDATA,
+  ].filter(directory => directory && isAbsolute(directory))
+    .map(directory => join(directory, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+    .find(existsSync);
+
+  if (!executable) throw new Error('请先安装 Microsoft Edge，再从工作台打开。');
+
+  await new Promise((resolve, reject) => {
+    const child = spawn(executable, [url], { detached: true, stdio: 'ignore' });
+    child.once('error', () => reject(new Error('启动 Microsoft Edge 失败，请检查浏览器安装。')));
+    child.once('spawn', () => {
+      child.unref();
+      resolve();
+    });
+  });
+}
+
 export async function startApp({
   open = true,
   readSong = downloadSong,
+  openEdge = process.platform === 'win32' ? openWorkbenchInEdge : null,
 } = {}) {
   const assets = new URL('.', import.meta.url);
   const html = await readFile(new URL('index.html', assets));
@@ -70,7 +92,13 @@ export async function startApp({
       return json(current, 202);
     };
     try {
-      if (req.method === 'GET' && path === '/status') return json({ job, source, connected: link.connected() });
+      if (req.method === 'GET' && path === '/status') {
+        return json({ job, source, connected: link.connected(), edgeLaunchAvailable: Boolean(openEdge) });
+      }
+      if (req.method === 'POST' && path === '/open-edge' && openEdge) {
+        await openEdge(workbenchUrl);
+        return json({ ok: true });
+      }
       if (req.method === 'GET' && path === '/link/address') {
         return json({ address: link.address(host), connected: link.connected() });
       }
@@ -171,18 +199,18 @@ export async function startApp({
     server.listen(0, '127.0.0.1', resolve);
   });
   host = `127.0.0.1:${server.address().port}`;
-  const url = `http://${host}/#${token}`;
+  const workbenchUrl = `http://${host}/#${token}`;
   server.once('close', () => rm(work, { recursive: true, force: true }).catch(() => {}));
   if (open) {
     const report = error => { if (error) console.error('无法打开界面。'); };
     if (process.platform === 'win32') {
-      execFile(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `start "" "${url}"`],
+      execFile(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `start "" "${workbenchUrl}"`],
         { windowsHide: true, windowsVerbatimArguments: true }, report);
     } else {
-      execFile('/usr/bin/open', [url], report);
+      execFile('/usr/bin/open', [workbenchUrl], report);
     }
   }
-  return { server, url };
+  return { server, url: workbenchUrl };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

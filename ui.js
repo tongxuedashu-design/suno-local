@@ -14,7 +14,7 @@ function message(text, error = false) {
 }
 function setBusy(value) {
   busy = value;
-  for (const id of ['login', 'source', 'download', 'quit']) $(id).disabled = value;
+  for (const id of ['login', 'login-edge', 'open-edge', 'source', 'download', 'quit']) $(id).disabled = value;
   $('upload').disabled = value || !sourceValid;
 }
 async function request(path, options = {}) {
@@ -49,6 +49,7 @@ function showJob(job) {
 }
 async function poll() {
   const status = await json('/status');
+  $('open-edge').hidden = !status.edgeLaunchAvailable || /\bEdg\//.test(navigator.userAgent);
   sourceInfo(status.source);
   showJob(status.job);
   setBusy(status.job?.state === 'running');
@@ -69,13 +70,23 @@ async function start(path) {
     await poll().catch(error => { message(error.message, true); setBusy(false); });
   }
 }
-$('login').onclick = () => action(async () => {
-  const { address, connected } = await json('/link/address');
-  $('pairing').hidden = false;
-  $('link-address').value = address;
-  $('link-address').focus();
-  $('link-address').select();
-  message(connected ? '已连接普通 Chrome 的 Suno 标签页。' : '复制本机地址，在已登录的 Suno 标签页打开 Suno Local Link。');
+function showPairing(browser) {
+  return action(async () => {
+    const { address, connected } = await json('/link/address');
+    $('pairing-note').textContent =
+      '复制地址，在 ' + browser + ' 中已登录的 Suno 标签页打开 Suno Local Link 并粘贴。';
+    $('pairing').hidden = false;
+    $('link-address').value = address;
+    $('link-address').focus();
+    $('link-address').select();
+    message(connected ? '已有一个 Suno 标签页连接到工作台。' : '本机连接地址已选中。');
+  });
+}
+$('login').onclick = () => showPairing('Chrome');
+$('login-edge').onclick = () => showPairing('Microsoft Edge');
+$('open-edge').onclick = () => action(async () => {
+  await json('/open-edge', { method: 'POST' });
+  message('已请求在 Microsoft Edge 中打开当前工作台。');
 });
 $('source').onchange = () => action(async () => {
   const file = $('source').files[0];

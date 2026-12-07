@@ -16,24 +16,31 @@ h2{font-size:1.36rem;margin:5px 0 9px}button,input,select{font:inherit}button,a.
 button:hover,a.action:hover{border-color:#b5ce83}button:disabled{opacity:.42;cursor:default}
 button.primary{background:#d3efaa;color:#192015;border-color:#d3efaa;font-weight:650}
 label{display:block;margin:16px 0 6px;font-size:.85rem}input,select{display:block;width:100%;min-width:0;padding:8px 9px;border:1px solid #58634f;border-radius:7px;background:#171b15;color:inherit}
-.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.status{margin-top:16px}#message{display:block;margin-top:5px;white-space:pre-wrap}.error{color:#ffc19c}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.status{margin-top:16px}.header-actions{margin-top:0}#message{display:block;margin-top:5px;white-space:pre-wrap}.error{color:#ffc19c}
 small{color:#a8ac9e;display:block;margin-top:10px;line-height:1.5}a{color:#d3efaa}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d3efaa;outline-offset:2px}[hidden]{display:none!important}
 @media(max-width:640px){main{margin:28px auto}.work{grid-template-columns:1fr}header{flex-wrap:wrap}}
 </style>
 <main>
 <header>
   <div><div class="kicker">LOCAL AUDIO WORKBENCH</div><h1>Suno Local</h1><div class="sub">个人音频工作台</div></div>
-  <button id="quit">退出工具</button>
+  <div class="controls header-actions">
+    <button id="open-edge" hidden>在 Edge 中打开工作台</button>
+    <button id="quit">退出工具</button>
+  </div>
 </header>
 <div class="work">
   <article aria-labelledby="upload-title">
     <span class="index">01 / UPLOAD</span><h2 id="upload-title">上传整首音频</h2>
-    <p>六段上传后在 Suno Studio 拼回整首。请先连接你已登录的普通 Chrome 标签页。</p>
-    <div class="controls"><button id="login">连接普通 Chrome</button><a class="action" href="https://suno.com/create" target="_blank" rel="noreferrer">打开 Suno</a></div>
+    <p>六段上传后在 Suno Studio 拼回整首。请先连接你已登录的 Suno 标签页。</p>
+    <div class="controls">
+      <button id="login">连接普通 Chrome</button>
+      <button id="login-edge">连接 Microsoft Edge</button>
+      <a class="action" href="https://suno.com/create" target="_blank" rel="noreferrer">打开 Suno</a>
+    </div>
     <div id="pairing" hidden>
       <label for="link-address">本机连接地址</label>
       <input id="link-address" type="text" readonly autocomplete="off" spellcheck="false">
-      <small>复制地址，然后在已登录的 Suno 标签页点 Suno Local Link 图标并粘贴。</small>
+      <small id="pairing-note">复制地址，然后在已登录的 Suno 标签页点 Suno Local Link 图标并粘贴。</small>
     </div>
     <label for="source">选择本地音频</label>
     <input id="source" type="file" accept=".aac,.aif,.aiff,.flac,.m4a,.mp3,.ogg,.wav,.opus,audio/*">

@@ -4,6 +4,8 @@
 
 [简体中文](README.zh-CN.md) · [Features](#features) · [Downloads](#downloads) · [Quick start](#quick-start) · [Workflow](#workflow) · [Build from source](#build-from-source) · [Usage terms](#usage-terms)
 
+> **Windows Edge fork.** This fork adds Microsoft Edge alongside Google Chrome in the source workbench. To run it, make Node.js, FFmpeg and ffprobe available on PATH, then run `node app.mjs` in the repository directory. See the [Edge setup notes](README.zh-CN.md#在-windows-上使用-microsoft-edge). The downloads below are upstream v0.2.0 installers.
+
 ## Features
 
 **Bring your recordings into Suno for covers and rearrangements.** When Suno announced v6, it described copyright screening for uploaded audio and lyrics. Suno's upload rules apply to paid accounts as well. If your own recording or licensed material gets flagged, keep your original project or permission records and check with Suno. For guitar recordings, original demos, or licensed cover material that can be uploaded, Suno Local handles the manual work of cutting six clips, uploading them, and arranging them in an editable Studio project. Suno decides whether to accept the uploads. [Suno v6 announcement](https://suno.com/blog/introducing-v6) · [Suno moderation overview](https://suno.com/safety)
